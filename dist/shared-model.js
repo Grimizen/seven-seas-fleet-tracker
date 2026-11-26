@@ -1,8 +1,8 @@
-import {provisionSnapshot} from './provisions.js?v=officer-occupancy-2';
-import {isBroadside,broadsideSnapshot} from './broadside.js';
-import {validQuantity} from './cargo-data.js';
-import {sameWeight} from './load.js';
-import {apply,newShip} from './model.js';
+import {provisionSnapshot} from './provisions.js?v=currency-1';
+import {isBroadside,broadsideSnapshot} from './broadside.js?v=currency-1';
+import {validQuantity} from './cargo-data.js?v=currency-1';
+import {sameWeight} from './load.js?v=currency-1';
+import {apply,newShip} from './model.js?v=currency-1';
 
 // Keep administrator configuration outside the participant-editable game state.
 export function packShip(ship) {
@@ -13,7 +13,7 @@ export function packShip(ship) {
       ...(ship.capacityUnits!==undefined?{capacityUnits:ship.capacityUnits}:{}),
       ...(ship.armament?{armament:structuredClone(ship.armament)}:{}),
       mounts:ship.guns.map(({id,name,side,gunType,slotId,cargoWeight,cargoUnits})=>({id,name,side,...(gunType?{gunType}:{}),...(slotId?{slotId}:{}),...(cargoWeight!==undefined?{cargoWeight}:{}),...(cargoUnits!==undefined?{cargoUnits}:{})}))},
-    game:{hull:ship.hull,crew:ship.crew,crewLevel:ship.crewLevel,sails:ship.sails,sinking:ship.sinking,
+    game:{...(ship.currencyCopper!==undefined?{currencyCopper:ship.currencyCopper}:{}),hull:ship.hull,crew:ship.crew,crewLevel:ship.crewLevel,sails:ship.sails,sinking:ship.sinking,
       stations:Object.fromEntries(Object.entries(ship.stations).map(([k,v])=>[k,{hp:v.hp,assigned:v.assigned}])),
       guns:ship.guns.map(({condition,loaded,assigned,loadedUnitWeight,loadedCargo})=>({condition,loaded,assigned,...(loadedUnitWeight!==undefined?{loadedUnitWeight}:{}),...(loadedCargo!==undefined?{loadedCargo:structuredClone(loadedCargo)}:{})})),
       inventory:structuredClone(ship.inventory),officers:structuredClone(ship.officers)},revision:0
@@ -49,6 +49,7 @@ const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof v
   ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
 export const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 export function changes(before,after,path=[]) {
+  if(path.length===0&&(before?.currencyCopper!==undefined||after?.currencyCopper!==undefined)){before={...before,currencyCopper:before.currencyCopper??0};after={...after,currencyCopper:after.currencyCopper??0};}
   if(equal(before,after))return [];
   if(before && after && typeof before==='object' && typeof after==='object' && !Array.isArray(before) && !Array.isArray(after)
     && Object.keys(before).sort().join('|')===Object.keys(after).sort().join('|'))

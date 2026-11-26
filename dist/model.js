@@ -1,9 +1,10 @@
-import {useProvisions} from './provisions.js?v=officer-occupancy-2';
-import {broadsidePlan} from './broadside.js';
-import {cargoDetails,validateCargo,validQuantity} from './cargo-data.js';
-import {weight} from './load.js';
-import {loseCrew} from './crew.js';
-import {ammoAllowed} from './weapons.js';
+import {balance,copper,purchaseCost,adjustPurse} from './currency.js?v=currency-1';
+import {useProvisions} from './provisions.js?v=currency-1';
+import {broadsidePlan} from './broadside.js?v=currency-1';
+import {cargoDetails,validateCargo,validQuantity} from './cargo-data.js?v=currency-1';
+import {weight} from './load.js?v=currency-1';
+import {loseCrew} from './crew.js?v=currency-1';
+import {ammoAllowed} from './weapons.js?v=currency-1';
 export const stationDefaults = {Bridge:5,Rudder:3,Mast:5,'Gun Deck':8,'Powder Dock':3,Anchors:3,Infirmary:3,Larder:3,Hold:5};
 export const sectionOrder=['Bridge','Mast','Gun Deck','Powder Dock','Infirmary','Larder','Hold','Anchors','Rudder'];
 export const services = {Bridge:'Command and helm',Rudder:'Steering',Mast:'Sail propulsion','Gun Deck':'Gunnery','Powder Dock':'Ammunition supply',Anchors:'Anchoring',Infirmary:'Medical care',Larder:'Food storage service',Hold:'Cargo storage service'};
@@ -11,6 +12,8 @@ export function newShip(id='sea-wren',name='Sea Wren'){return {id,name,type:'Lar
 export function initialState(){return {version:1,selected:'sea-wren',ships:[newShip()],log:[]};}
 export function assigned(ship){return Object.values(ship.stations).reduce((n,s)=>n+s.assigned,0)+ship.guns.reduce((n,g)=>n+g.assigned,0);}
 export function apply(ship,action){const s=structuredClone(ship);const g=s.guns.find(g=>g.id===action.id);const n=Number(action.amount);switch(action.type){
+case 'purse':return adjustPurse(s,action);
+case 'purchase-item':{const cost=purchaseCost(action);if(cost>balance(s))throw Error('Not enough currency in the vessel purse.');const next=apply(s,{...action,type:'add-item'});next.currencyCopper=copper(balance(s)-cost);return next;}
 case 'daily-rations':return useProvisions(s,action);
 case 'sails': if(![0,1,2].includes(n))throw Error('Choose a sail state.');s.sails=n;break;
 case 'hp': {if(!Number.isInteger(n))throw Error('Enter a whole HP amount.');if(action.id==='Hull'){s.hull=Math.max(0,Math.min(s.maxHull,s.hull+n));}else {const st=s.stations[action.id];if(!st)throw Error('Unknown section.');st.hp=Math.max(0,Math.min(st.max,st.hp+n));}break;}
@@ -26,7 +29,7 @@ case 'reload': {if(!g||g.condition!=='operational'||g.loaded)throw Error('This c
 case 'gun-condition':if(!g||!['operational','disabled','destroyed'].includes(action.value))throw Error('Invalid cannon condition.');g.condition=action.value;break;
 case 'inventory':{const item=s.inventory.find(i=>i.id===action.id);if(!item||!Number.isFinite(n)||!validQuantity(item,Number((item.quantity+n).toPrecision(15))))throw Error('Quantity must be a nonnegative whole number.');item.quantity=Number((item.quantity+n).toPrecision(15));break;}
 case 'remove-item':if(!s.inventory.some(i=>i.id===action.id))throw Error('Item no longer exists.');s.inventory=s.inventory.filter(i=>i.id!==action.id);break;
-case 'add-item':{const data=validateCargo(action);if(!validQuantity(data,n)||n<=0)throw Error('Enter a positive quantity; individual items require whole numbers.');s.inventory.push({id:action.id,...data,quantity:n});break;}
+case 'add-item':{if(s.inventory.length>=500)throw Error('The manifest is full (500 entries).');if(!action.id||s.inventory.some(i=>i.id===action.id))throw Error('This item has already been added.');const data=validateCargo(action);if(!validQuantity(data,n)||n<=0)throw Error('Enter a positive quantity; individual items require whole numbers.');s.inventory.push({id:action.id,...data,quantity:n});break;}
 case 'edit-item':{const item=s.inventory.find(i=>i.id===action.id);if(!item||!action.name?.trim())throw Error('Choose an item and enter its name.');const data=validateCargo(action);if(!validQuantity(data,action.quantity??item.quantity))throw Error('Quantity must match the chosen item or cargo-unit basis.');Object.assign(item,data,{quantity:action.quantity??item.quantity});break;}
 case 'loaded-weight':if(!g?.loaded)throw Error('There is no loaded round.');{const data=validateCargo({...action.cargo,name:action.cargo?.name??g.loaded,category:'Ammunition',quantityUnit:'item'});if(data.ammoSize&&!ammoAllowed(g,data))throw Error('Swivel guns require lead or swivel shot.');g.loaded=data.name;g.loadedCargo={...cargoDetails(g.loadedCargo??{}),...cargoDetails(data)};}break;
 case 'crew-loss':return loseCrew(s,action.losses);

@@ -1,0 +1,15 @@
+// Keep the shared purse in whole copper pieces to avoid floating-point drift.
+export const moneyLimit=1e12;
+export function copper(n){if(!Number.isSafeInteger(n)||n<0||n>moneyLimit)throw Error('Currency must be whole copper pieces between 0 and 1,000,000,000,000.');return n;}
+export const balance=s=>copper(s.currencyCopper??0);
+export function goldToCopper(gp){const n=Number(gp)*100;if(gp===''||gp==null||!Number.isFinite(n)||Math.abs(n-Math.round(n))>0.00001)throw Error('Enter a total price in whole copper pieces (0.01 gp).');return copper(Math.round(n));}
+export function coinAmount(values){let total=0;for(const [unit,rate] of [['pp',1000],['gp',100],['sp',10],['cp',1]])total+=copper(Number(values[unit]??0))*rate;return copper(total);}
+export function moneyText(value){let n=copper(value);return [['pp',1000],['gp',100],['sp',10],['cp',1]].map(([unit,rate])=>{const count=Math.floor(n/rate);n%=rate;return `${count.toLocaleString('en-GB')} ${unit}`;}).join(' · ');}
+export function purchaseCost(a){
+ if(a.totalGp!==undefined&&a.totalGp!==null&&a.totalGp!=='')return goldToCopper(a.totalGp);
+ if(a.marketValue==null||a.marketValueMax!=null)throw Error('Enter the agreed total price for goods with an unknown or ranged value.');
+ return goldToCopper(a.marketValue*a.amount);
+}
+export function adjustPurse(s,a){const amount=copper(a.copper);if(!amount||!['deposit','withdraw'].includes(a.direction))throw Error('Choose Add or Spend and enter a positive amount.');const next=balance(s)+(a.direction==='deposit'?amount:-amount);if(next<0)throw Error('Not enough currency in the vessel purse.');return {...s,currencyCopper:copper(next)};}
+export function pursePanel(s,escape){return `<section class="card stack"><h3>Vessel purse</h3><strong>${moneyText(balance(s))}</strong><p class="subtle">Shared vessel funds. 10 cp = 1 sp; 10 sp = 1 gp; 10 gp = 1 pp. Change is automatic; coins do not add cargo units.</p><details><summary>Add or spend currency</summary><form id="purse-form" class="stack"><div class="slot-counts">${['pp','gp','sp','cp'].map(unit=>`<label>${unit.toUpperCase()}<input name="${unit}" type="number" min="0" max="1000000000000" step="1" required value="0"></label>`).join('')}</div><label>Note<input name="note" maxlength="120" placeholder="Starting funds, loot, harbour fees…"></label><div class="actions"><button name="direction" value="deposit">Add funds</button><button name="direction" value="withdraw">Spend funds</button></div></form></details></section>`;}
+export function purchaseControls(){return `<label>Agreed total purchase price (gp)<input name="totalGp" type="number" min="0" max="10000000000" step="0.01" placeholder="Use retail reference × quantity"></label><p class="subtle">Leave blank to use the retail reference. Enter a total for negotiated, unknown or ranged prices. 1 sp = 0.1 gp; 1 cp = 0.01 gp. This does not change the item's reference value.</p><p id="purchase-preview" role="status" aria-live="polite"></p><div class="actions"><button class="primary" name="acquisition" value="free">Add without payment</button><button name="acquisition" value="purchase">Purchase goods</button></div>`;}

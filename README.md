@@ -60,3 +60,10 @@ Cargo → Daily provisions calculates max(0, general crew + filled officer roles
 This is an explicit in-game-day action, not a midnight timer. The optional day label appears in the log but does not enforce uniqueness: check with the group before applying a day. Crew exemptions, extra people and stock choice are remembered per vessel on this device; catch resets after success. All shared deductions use transactions, stale-state protection and existing Undo. No Firebase rules update or fleet reset is required.
 
 Add cargo is above the manifest. A Back to top button appears after scrolling, respects reduced motion and returns keyboard focus to the vessel selector.
+
+
+### Vessel purse and purchases (26 November 2026)
+
+Each vessel has shared funds, starting at zero until entered. 10 cp = 1 sp, 10 sp = 1 gp, 10 gp = 1 pp (https://legacy.aonprd.com/coreRulebook/equipment.html). Change is automatic: the app tracks value, not physical coin piles, and coins add no cargo units pending a GM ruling. Approved players may add/spend funds and purchase goods. Purchases use retail reference times quantity, or an explicit agreed total in gp; unknown/ranged prices require an agreed total. Fractional copper totals require an explicit rounded total agreed at the table. Payment and new inventory row save in one transaction and Undo restores both. Add without payment remains available for loot. Purchases do not install guns or enforce market availability/rarity. No selling or automatic resale valuation yet.
+
+Deployment: publish the updated firestore.rules in Firebase Console before using purse or purchase actions. Existing membership/ownership is unchanged. New rules also reject older clients dropping an existing purse; refresh those clients.

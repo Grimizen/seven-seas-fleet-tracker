@@ -172,3 +172,18 @@ test('player daily provisions deduct shared rations without altering configurati
  const result=(await getDoc(ref)).data();if(result.game.inventory[1].quantity!==89||result.game.crew!==22)throw Error('Incorrect provisions deduction');
  await assertFails(updateDoc(ref,{'config.name':'Not allowed'}));
 });
+
+
+test('purse and purchases persist atomically, reject invalid balances and preserve membership',async()=>{
+ const adminRef=doc(dbFor('gm'),base,'ships','purchase-test'),fresh=defaultSharedShip();fresh.config.id='purchase-test';
+ await assertSucceeds(setDoc(adminRef,fresh));
+ const playerDb=dbFor('player'),ref=doc(playerDb,base,'ships','purchase-test');
+ const funded=changeShip(fresh,{type:'purse',direction:'deposit',copper:100});await assertSucceeds(setDoc(ref,funded));
+ const purchase={type:'purchase-item',id:'bought',...fromCatalogue('rations'),amount:3,totalGp:0.3};
+ await assertSucceeds(runTransaction(playerDb,async tx=>{const snap=await tx.get(ref);tx.set(ref,changeShip(snap.data(),purchase));}));
+ const saved=(await getDoc(ref)).data();if(saved.game.currencyCopper!==70||saved.game.inventory.at(-1).quantity!==3)throw Error('Purchase not saved atomically');
+ for(const value of [-1,0.5,1000000000001,'100'])await assertFails(updateDoc(ref,{'game.currencyCopper':value}));
+ const oldClient=structuredClone(saved);delete oldClient.game.currencyCopper;await assertFails(setDoc(ref,oldClient));
+ await assertFails(updateDoc(doc(dbFor('stranger'),base,'ships','purchase-test'),{'game.currencyCopper':100}));
+ const owner=await getDoc(doc(dbFor('owner'),base,'members','owner'));if(owner.data().role!=='owner')throw Error('Ownership changed');
+});

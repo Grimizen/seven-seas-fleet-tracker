@@ -1,7 +1,8 @@
-import {compareText,compareNamed,namedOrder} from './ui-order.js';
-import {cargoEditor} from './cargo-editor.js';
-import {marketText} from './cargo-catalogue.js';
-import {loadPanel,weightText} from './load.js';
+import {pursePanel,purchaseControls} from './currency.js?v=currency-1';
+import {compareText,compareNamed,namedOrder} from './ui-order.js?v=currency-1';
+import {cargoEditor} from './cargo-editor.js?v=currency-1';
+import {marketText} from './cargo-catalogue.js?v=currency-1';
+import {loadPanel,weightText} from './load.js?v=currency-1';
 export const categories = ['Equipment','Misc','Quest','Rations','Repair','Ammunition','Trade Goods'];
 export function filteredInventory(items, filters) {
   const query = filters.query.trim().toLocaleLowerCase();
@@ -26,8 +27,8 @@ export function cargoResults(s,ships,filters,escape) {
 }
 export function cargoView(s,ships,filters,escape,canUndo) {
   return `<div class="panel-heading"><div><p class="eyebrow">${escape(s.name)} / HOLD</p><h2>Vessel inventory</h2></div><button id="cargo-undo" ${canUndo?'':'disabled'}>Undo last action</button></div>
-  ${loadPanel(s,escape)}<div id="daily-provisions"></div>
-  <details class="cargo-add"><summary>Add cargo from catalogue or custom item</summary><form id="item-form" class="cargo-editor">${cargoEditor({quantity:1,category:'Equipment',quantityUnit:'item'},escape)}<button class="primary">Add item</button></form></details>
+  ${pursePanel(s,escape)}${loadPanel(s,escape)}<div id="daily-provisions"></div>
+  <details class="cargo-add"><summary>Add or purchase cargo</summary><form id="item-form" class="cargo-editor">${cargoEditor({quantity:1,category:'Equipment',quantityUnit:'item'},escape)}${purchaseControls()}</form></details>
   <div class="cargo-toolbar"><label class="cargo-search">Search inventory<input id="cargo-search" type="search" placeholder="Find an item…" value="${escape(filters.query)}"></label>
   <label>Category<select id="cargo-category"><option value="">All categories</option>${[...new Set([...categories,...s.inventory.map(i=>i.category)])].sort(compareText).map(c=>`<option ${filters.category===c?'selected':''}>${escape(c)}</option>`).join('')}</select></label>
   <label>Rarity<select id="cargo-rarity"><option value="">All rarities</option>${['Common','Uncommon','Rare'].map(r=>`<option ${filters.rarity===r?'selected':''}>${r}</option>`).join('')}</select></label><label>Stock<select id="cargo-stock"><option value="all" ${filters.stock==='all'?'selected':''}>All stock</option><option value="available" ${filters.stock==='available'?'selected':''}>In stock</option><option value="empty" ${filters.stock==='empty'?'selected':''}>Out of stock</option></select></label>

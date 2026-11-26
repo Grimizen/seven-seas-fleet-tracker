@@ -1,4 +1,4 @@
-import {cargoDetails,sameCargo} from './cargo-data.js';
+import {cargoDetails,sameCargo} from './cargo-data.js?v=currency-1';
 export const families=['Long Gun','Carronade','Howitzer','Swivel Gun'];
 export const sides=['Port','Starboard','Bow','Stern'];
 export const catalogue=[

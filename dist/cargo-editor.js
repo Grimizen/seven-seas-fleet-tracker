@@ -1,6 +1,6 @@
-import {compareText,namedOrder} from './ui-order.js';
-import {cargoCatalogue,catalogueItem,fromCatalogue,marketText} from './cargo-catalogue.js';
-import {legacyNote,weightText} from './load.js';
+import {compareText,namedOrder} from './ui-order.js?v=currency-1';
+import {cargoCatalogue,catalogueItem,fromCatalogue,marketText} from './cargo-catalogue.js?v=currency-1';
+import {legacyNote,weightText} from './load.js?v=currency-1';
 export function catalogueOptions(escape,selected='',ammoOnly=false){return `<option value="">Custom / unclassified</option>`+['Ammunition','Equipment','Rations','Repair','Trade Goods'].map(category=>`<optgroup label="${category}">${namedOrder(cargoCatalogue.filter(v=>v.category===category&&(!ammoOnly||category==='Ammunition'))).map(v=>`<option value="${v.id}" ${v.id===selected?'selected':''}>${escape(v.name)}${v.quantityUnit==='cargo unit'?' · per CU':''}</option>`).join('')}</optgroup>`).join('');}
 export function cargoEditor(item,escape,{loaded=false}={}){
   return `<label>Catalogue<select name="catalogId" data-cargo-catalogue>${catalogueOptions(escape,item.catalogId,loaded)}</select></label><p data-catalogue-note class="subtle">${escape(catalogueItem(item.catalogId)?.rate?'GM default: '+catalogueItem(item.catalogId).rate:'Choose a GM entry to fill in cargo units, rarity and reference price, or enter custom details.')}</p>

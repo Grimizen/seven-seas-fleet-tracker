@@ -20,7 +20,8 @@ service cloud.firestore {
         && c.get('archived',false) is bool
         && c.mounts is list && c.mounts.size() <= 100
         && c.stationMax.keys().hasOnly(['Bridge','Rudder','Mast','Gun Deck','Powder Dock','Anchors','Infirmary','Larder','Hold'])
-        && g.keys().hasOnly(['hull','crew','crewLevel','sails','sinking','stations','guns','inventory','officers'])
+        && g.keys().hasOnly(['hull','crew','crewLevel','sails','sinking','stations','guns','inventory','officers','currencyCopper'])
+        && count(g.get('currencyCopper',0),1000000000000)
         && count(g.hull,c.maxHull) && count(g.crew,c.maxCrew) && count(g.crewLevel,100)
         && g.sails in [0,1,2] && (g.sinking == null || count(g.sinking,12))
         && s.keys().hasOnly(c.stationMax.keys())
@@ -56,6 +57,7 @@ service cloud.firestore {
       allow read: if member();
       allow create: if admin() && valid(request.resource.data,id) && request.resource.data.revision == 0;
       allow update: if member() && valid(request.resource.data,id)
+        && (!('currencyCopper' in resource.data.game) || 'currencyCopper' in request.resource.data.game)
         && (admin() || (!resource.data.config.get('archived',false) && request.resource.data.config == resource.data.config));
       allow delete: if false;
     }

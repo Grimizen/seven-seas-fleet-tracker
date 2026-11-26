@@ -1,10 +1,13 @@
-import {provisionMessage} from './provisions.js?v=officer-occupancy-2';
-import {slotsFor} from './weapons.js';
-import {crewTargets} from './crew.js';
-import {normalizeGuns} from './weapons.js';
+import {balance,moneyText,purchaseCost,adjustPurse} from './currency.js?v=currency-1';
+import {provisionMessage} from './provisions.js?v=currency-1';
+import {slotsFor} from './weapons.js?v=currency-1';
+import {crewTargets} from './crew.js?v=currency-1';
+import {normalizeGuns} from './weapons.js?v=currency-1';
 export const assignmentName=(s,id)=>normalizeGuns(s.guns).find(g=>g.id===id)?.name??id;
 export function actionMessage(s,a,fallback){
   if(a.type==='daily-rations')return provisionMessage(s,a);
+  if(a.type==='purchase-item')return `${s.name}: Purchased ${a.amount} ${a.name} (${a.quantityUnit}) for ${moneyText(purchaseCost(a))}; purse ${moneyText(balance(s)-purchaseCost(a))}`;
+  if(a.type==='purse')return `${s.name}: ${a.direction==='deposit'?'Added':'Spent'} ${moneyText(a.copper)}${a.note?.trim()?' — '+a.note.trim().slice(0,120):''}; purse ${moneyText(balance(adjustPurse(s,a)))}`;
   const label=assignmentName(s,a.id);
   let text;
   if(a.type==='assign')text=`${label}: assigned crew ${a.amount}`;

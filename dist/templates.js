@@ -1,6 +1,6 @@
-import {weight,capacity} from './load.js';
-import {armamentFor,validateArmament,normalizeGuns} from './weapons.js';
-import {newShip,stationDefaults} from './model.js';
+import {weight,capacity} from './load.js?v=currency-1';
+import {armamentFor,validateArmament,normalizeGuns} from './weapons.js?v=currency-1';
+import {newShip,stationDefaults} from './model.js?v=currency-1';
 
 export const templates = ['Small','Medium','Large'].map((size,i)=>({
   id:`sloop-${size.toLowerCase()}`,type:`${size} Sloop`,maxHull:[10,15,20][i],

@@ -1,5 +1,5 @@
-import {validateTemplate,templateKey} from './templates.js';
-import {equal} from './shared-model.js';
+import {validateTemplate,templateKey} from './templates.js?v=currency-1';
+import {equal} from './shared-model.js?v=currency-1';
 
 export function saveTemplateEntry(items,template,original,id){
   validateTemplate(template);
