@@ -1,4 +1,4 @@
-import {catalogue as guns} from './weapons.js?v=currency-1';
+import {catalogue as guns} from './weapons.js?v=cargo-search-1';
 export const gunUnits=spec=>spec.family==='Swivel Gun'?1:spec.poundage*({'Long Gun':1,Carronade:.75,Howitzer:1.5}[spec.family]);
 const gunRarity=g=>g.family==='Swivel Gun'?'Common':g.family==='Long Gun'?(g.poundage<=18?'Common':g.poundage<=36?'Uncommon':'Rare'):g.family==='Carronade'?(g.poundage<=18?'Common':g.poundage<=36?'Uncommon':'Rare'):(g.poundage<=24?'Uncommon':'Rare');
 const item=(id,name,category,cargoUnits,marketValue=null,rarity=null,extra={})=>({id,name,category,cargoUnits,quantityUnit:'item',marketValue,marketValueMax:null,rarity,ammoSize:null,shotType:null,...extra});

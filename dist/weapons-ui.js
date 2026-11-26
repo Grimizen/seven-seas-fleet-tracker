@@ -1,9 +1,9 @@
-import {namedOrder} from './ui-order.js?v=currency-1';
-import {broadsideControls} from './broadside.js?v=currency-1';
-import {cargoEditor} from './cargo-editor.js?v=currency-1';
-import {gunUnits,catalogueItem} from './cargo-catalogue.js?v=currency-1';
-import {gunWeight,weightText,legacyNote} from './load.js?v=currency-1';
-import {catalogue,families,sides,slotsFor,gunSpec,armamentFor,allowedTypes,ammoAllowed,shotNotes} from './weapons.js?v=currency-1';
+import {namedOrder} from './ui-order.js?v=cargo-search-1';
+import {broadsideControls} from './broadside.js?v=cargo-search-1';
+import {cargoEditor} from './cargo-editor.js?v=cargo-search-1';
+import {gunUnits,catalogueItem} from './cargo-catalogue.js?v=cargo-search-1';
+import {gunWeight,weightText,legacyNote} from './load.js?v=cargo-search-1';
+import {catalogue,families,sides,slotsFor,gunSpec,armamentFor,allowedTypes,ammoAllowed,shotNotes} from './weapons.js?v=cargo-search-1';
 
 export function armamentFields(a,prefix){return `<fieldset class="mount-fields"><legend>Gun slots</legend><p class="subtle">Port and starboard are broadsides; bow and stern are chase positions. Total slots define gun capacity (maximum 100).</p><div class="slot-counts">${sides.map(side=>`<label>${side}<input id="${prefix}-${side}" type="number" min="0" max="100" step="1" required value="${a.layout[side]}"></label>`).join('')}</div>${[['broadsideTypes','Broadside gun families'],['chaseTypes','Chase gun families']].map(([key,label])=>`<fieldset><legend>${label}</legend><div class="family-options">${families.map((family,i)=>`<label><input type="checkbox" id="${prefix}-${key}-${i}" ${a[key].includes(family)?'checked':''}>${family}</label>`).join('')}</div></fieldset>`).join('')}</fieldset>`;}
 

@@ -1,8 +1,8 @@
-import {pursePanel,purchaseControls} from './currency.js?v=currency-1';
-import {compareText,compareNamed,namedOrder} from './ui-order.js?v=currency-1';
-import {cargoEditor} from './cargo-editor.js?v=currency-1';
-import {marketText} from './cargo-catalogue.js?v=currency-1';
-import {loadPanel,weightText} from './load.js?v=currency-1';
+import {pursePanel,purchaseControls} from './currency.js?v=cargo-search-1';
+import {compareText,compareNamed,namedOrder} from './ui-order.js?v=cargo-search-1';
+import {cargoEditor} from './cargo-editor.js?v=cargo-search-1';
+import {marketText} from './cargo-catalogue.js?v=cargo-search-1';
+import {loadPanel,weightText} from './load.js?v=cargo-search-1';
 export const categories = ['Equipment','Misc','Quest','Rations','Repair','Ammunition','Trade Goods'];
 export function filteredInventory(items, filters) {
   const query = filters.query.trim().toLocaleLowerCase();
@@ -35,6 +35,6 @@ export function cargoView(s,ships,filters,escape,canUndo) {
   <label>Sort by<select id="cargo-sort"><option value="value-density" ${filters.sort==='value-density'?'selected':''}>Retail value per CU</option><option value="name" ${filters.sort==='name'?'selected':''}>Name A–Z</option><option value="category" ${filters.sort==='category'?'selected':''}>Category</option><option value="quantity" ${filters.sort==='quantity'?'selected':''}>Quantity: high to low</option></select></label></div>
   <div id="cargo-results">${cargoResults(s,ships,filters,escape)}</div>
 
-  <p class="subtle">Prices are new-goods retail references, not promised resale proceeds. Bulk goods are priced per CU; items and ammunition per piece or round. Catalogue rarity follows the GM's coloured tables. Spare guns in cargo do not install themselves into gun slots.</p>
+  <p class="subtle">Adding or purchasing identical cargo increases its existing quantity. Different cargo details remain separate.</p><p class="subtle">Prices are new-goods retail references, not promised resale proceeds. Bulk goods are priced per CU; items and ammunition per piece or round. Catalogue rarity follows the GM's coloured tables. Spare guns in cargo do not install themselves into gun slots.</p>
   <p class="subtle">Removing an item removes its entire stored quantity. Undo restores it. Loaded cannon rounds are unaffected.</p>`;
 }

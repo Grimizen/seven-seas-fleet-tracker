@@ -1,4 +1,4 @@
-import {namedOrder} from './ui-order.js?v=currency-1';
+import {namedOrder} from './ui-order.js?v=cargo-search-1';
 
 // One daily ration feeds one person; only the GM's bulk-rations entry has a
 // confirmed CU conversion. Food/liquid cargo units are not equivalent to meals.

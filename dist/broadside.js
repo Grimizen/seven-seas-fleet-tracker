@@ -1,5 +1,5 @@
-import {slotsFor,ammoAllowed} from './weapons.js?v=currency-1';
-import {namedOrder} from './ui-order.js?v=currency-1';
+import {slotsFor,ammoAllowed} from './weapons.js?v=cargo-search-1';
+import {namedOrder} from './ui-order.js?v=cargo-search-1';
 
 export const isBroadside=action=>['broadside-fire','broadside-reload'].includes(action.type);
 export function broadsidePlan(ship,side,mode,ammoId){

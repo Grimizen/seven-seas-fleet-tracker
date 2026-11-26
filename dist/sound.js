@@ -1,4 +1,4 @@
-import {sounds} from './sound-events.js?v=currency-1';
+import {sounds} from './sound-events.js?v=cargo-search-1';
 const key='seven-seas-audio';
 let settings={enabled:true,volume:.35};
 try{const value=JSON.parse(localStorage.getItem(key));if(value){settings.enabled=value.enabled!==false;settings.volume=Math.max(0,Math.min(1,Number(value.volume)||0));}}catch{}

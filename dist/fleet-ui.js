@@ -1,9 +1,9 @@
-import {compareText,namedOrder} from './ui-order.js?v=currency-1';
-import {capacity,legacyNote,sloopCapacity} from './load.js?v=currency-1';
-import {templates,templateKey} from './templates.js?v=currency-1';
-import {stationDefaults} from './model.js?v=currency-1';
-import {armamentFor} from './weapons.js?v=currency-1';
-import {armamentFields} from './weapons-ui.js?v=currency-1';
+import {compareText,namedOrder} from './ui-order.js?v=cargo-search-1';
+import {capacity,legacyNote,sloopCapacity} from './load.js?v=cargo-search-1';
+import {templates,templateKey} from './templates.js?v=cargo-search-1';
+import {stationDefaults} from './model.js?v=cargo-search-1';
+import {armamentFor} from './weapons.js?v=cargo-search-1';
+import {armamentFields} from './weapons-ui.js?v=cargo-search-1';
 
 export function templateOptions(custom,escape,selected='sloop-large'){return [...templates,...custom].sort((a,b)=>compareText(a.type,b.type)||compareText(templateKey(a),templateKey(b))).map(t=>`<option value="${escape(templateKey(t))}" ${templateKey(t)===selected?'selected':''}>${escape(t.type)}${custom.includes(t)?' · Group':''}</option>`).join('');}
 export function templateList(custom,escape){return custom.length?[...custom].sort((a,b)=>compareText(a.type,b.type)||compareText(templateKey(a),templateKey(b))).map(t=>`<div class="template-row"><div><strong>${escape(t.type)}</strong><p class="subtle">Hull ${t.maxHull} · crew ${t.minCrew}–${t.maxCrew} · ${t.maxGuns} slots</p></div><button data-edit-template="${escape(templateKey(t))}">Edit</button><button class="danger" data-delete-template="${escape(templateKey(t))}">Delete…</button></div>`).join(''):'<p class="subtle">No saved group templates.</p>';}

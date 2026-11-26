@@ -1,13 +1,13 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,updateProfile} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js';
 import {getFirestore,doc,collection,onSnapshot,runTransaction,setDoc,getDoc,query,orderBy,limit,serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js';
-import {weight} from './load.js?v=currency-1';
-import {actionMessage} from './action-log.js?v=currency-1';
-import {firebaseConfig} from './firebase-config.js?v=currency-1';
-import {changeShip,transferCargo,changes,undoChanges,defaultSharedShip,packShip,unpackShip,equal} from './shared-model.js?v=currency-1';
-import {refit,moveGun,validateArmament,loadoutSignature,slotsFor} from './weapons.js?v=currency-1';
-import {saveTemplateEntry,deleteTemplateEntry} from './template-store.js?v=currency-1';
-import {reclassify,createFromTemplate,templates} from './templates.js?v=currency-1';
+import {weight} from './load.js?v=cargo-search-1';
+import {actionMessage} from './action-log.js?v=cargo-search-1';
+import {firebaseConfig} from './firebase-config.js?v=cargo-search-1';
+import {changeShip,transferCargo,changes,undoChanges,defaultSharedShip,packShip,unpackShip,equal} from './shared-model.js?v=cargo-search-1';
+import {refit,moveGun,validateArmament,loadoutSignature,slotsFor} from './weapons.js?v=cargo-search-1';
+import {saveTemplateEntry,deleteTemplateEntry} from './template-store.js?v=cargo-search-1';
+import {reclassify,createFromTemplate,templates} from './templates.js?v=cargo-search-1';
 
 export function createCloud(callbacks){
   const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);

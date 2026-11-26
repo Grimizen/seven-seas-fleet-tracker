@@ -1,8 +1,8 @@
-import {provisionSnapshot} from './provisions.js?v=currency-1';
-import {isBroadside,broadsideSnapshot} from './broadside.js?v=currency-1';
-import {validQuantity} from './cargo-data.js?v=currency-1';
-import {sameWeight} from './load.js?v=currency-1';
-import {apply,newShip} from './model.js?v=currency-1';
+import {provisionSnapshot} from './provisions.js?v=cargo-search-1';
+import {isBroadside,broadsideSnapshot} from './broadside.js?v=cargo-search-1';
+import {validQuantity} from './cargo-data.js?v=cargo-search-1';
+import {sameWeight} from './load.js?v=cargo-search-1';
+import {apply,newShip} from './model.js?v=cargo-search-1';
 
 // Keep administrator configuration outside the participant-editable game state.
 export function packShip(ship) {

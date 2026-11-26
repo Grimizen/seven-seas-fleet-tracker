@@ -1,8 +1,8 @@
-import {balance,moneyText,purchaseCost,adjustPurse} from './currency.js?v=currency-1';
-import {provisionMessage} from './provisions.js?v=currency-1';
-import {slotsFor} from './weapons.js?v=currency-1';
-import {crewTargets} from './crew.js?v=currency-1';
-import {normalizeGuns} from './weapons.js?v=currency-1';
+import {balance,moneyText,purchaseCost,adjustPurse} from './currency.js?v=cargo-search-1';
+import {provisionMessage} from './provisions.js?v=cargo-search-1';
+import {slotsFor} from './weapons.js?v=cargo-search-1';
+import {crewTargets} from './crew.js?v=cargo-search-1';
+import {normalizeGuns} from './weapons.js?v=cargo-search-1';
 export const assignmentName=(s,id)=>normalizeGuns(s.guns).find(g=>g.id===id)?.name??id;
 export function actionMessage(s,a,fallback){
   if(a.type==='daily-rations')return provisionMessage(s,a);

@@ -1,21 +1,21 @@
-import {balance,coinAmount,purchaseCost,moneyText} from './currency.js?v=currency-1';
-import {filledOfficerCount,provisionSnapshot,provisionPlan,provisionsPanel,readProvisions} from './provisions.js?v=currency-1';
-import {namedOrder,officerEntries} from './ui-order.js?v=currency-1';
-import {isBroadside,broadsideSnapshot,broadsidePlan,broadsideControls} from './broadside.js?v=currency-1';
-import {fillCargoEditor,readCargoEditor,syncQuantity} from './cargo-editor.js?v=currency-1';
-import {loadPanel,capacity} from './load.js?v=currency-1';
-import {casualtyControls} from './crew.js?v=currency-1';
-import {actionMessage} from './action-log.js?v=currency-1';
-import {actionSound} from './sound-events.js?v=currency-1';
-import {soundSettings,setSoundSettings,unlockSound,playSound} from './sound.js?v=currency-1';
-import {armamentsPanel,batteryMap} from './weapons-ui.js?v=currency-1';
-import {armamentFor,loadoutSignature,sides,families} from './weapons.js?v=currency-1';
-import {fleetControls,templateOptions,templateList} from './fleet-ui.js?v=currency-1';
-import {templates,validateTemplate,templateKey} from './templates.js?v=currency-1';
-import {stationDefaults,sectionOrder} from './model.js?v=currency-1';
-import {renderGate} from './cloud-ui.js?v=currency-1';
-import {cargoView,cargoResults} from './cargo.js?v=currency-1';
-import {initialState,newShip,apply,assigned,services} from './model.js?v=currency-1';
+import {balance,coinAmount,purchaseCost,moneyText} from './currency.js?v=cargo-search-1';
+import {filledOfficerCount,provisionSnapshot,provisionPlan,provisionsPanel,readProvisions} from './provisions.js?v=cargo-search-1';
+import {namedOrder,officerEntries} from './ui-order.js?v=cargo-search-1';
+import {isBroadside,broadsideSnapshot,broadsidePlan,broadsideControls} from './broadside.js?v=cargo-search-1';
+import {filterCatalogue,fillCargoEditor,readCargoEditor,syncQuantity} from './cargo-editor.js?v=cargo-search-1';
+import {loadPanel,capacity} from './load.js?v=cargo-search-1';
+import {casualtyControls} from './crew.js?v=cargo-search-1';
+import {actionMessage} from './action-log.js?v=cargo-search-1';
+import {actionSound} from './sound-events.js?v=cargo-search-1';
+import {soundSettings,setSoundSettings,unlockSound,playSound} from './sound.js?v=cargo-search-1';
+import {armamentsPanel,batteryMap} from './weapons-ui.js?v=cargo-search-1';
+import {armamentFor,loadoutSignature,sides,families} from './weapons.js?v=cargo-search-1';
+import {fleetControls,templateOptions,templateList} from './fleet-ui.js?v=cargo-search-1';
+import {templates,validateTemplate,templateKey} from './templates.js?v=cargo-search-1';
+import {stationDefaults,sectionOrder} from './model.js?v=cargo-search-1';
+import {renderGate} from './cloud-ui.js?v=cargo-search-1';
+import {cargoView,cargoResults} from './cargo.js?v=cargo-search-1';
+import {initialState,newShip,apply,assigned,services} from './model.js?v=cargo-search-1';
 const $=s=>document.querySelector(s), escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key='seven-seas-playtest-v1';
 let state={version:1,selected:'sea-wren',ships:[],log:[]},history=[],tab='Ship',section='Hull',person='',cloud=null,busy=false,renderedShip=null;
@@ -113,7 +113,7 @@ if(b.id==='seed-fleet')await perform(()=>cloud.addShip('Sea Wren','sea-wren'),'S
 if(b.dataset.transfer){const id=b.dataset.transfer,amount=Number($('#transfer-qty-'+id).value),destination=$('#transfer-to-'+id).value,source=ship().id,item=ship().inventory.find(i=>i.id===id);await perform(()=>cloud.transfer(source,destination,id,amount,`Transferred ${amount} ${item.name} from ${ship().name}`),'Cargo transferred.');}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-section],g[data-gun]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
-document.addEventListener('input',e=>{if(e.target.closest('#item-form'))previewPurchase();if(e.target.closest('#provisions-form')){rememberProvisions();previewProvisions();}if(['sound-enabled','sound-volume'].includes(e.target.id)){setSoundSettings({enabled:$('#sound-enabled').checked,volume:Number($('#sound-volume').value)});}if(e.target.closest('#class-form,#armament-form')||e.target.matches('#new-name,#new-class'))rememberDraft();if(e.target.id==='cargo-search'){cargoFilters.query=e.target.value;refreshCargo();}});
+document.addEventListener('input',e=>{if(e.target.matches('[data-catalogue-search]'))filterCatalogue(e.target,escape);if(e.target.closest('#item-form'))previewPurchase();if(e.target.closest('#provisions-form')){rememberProvisions();previewProvisions();}if(['sound-enabled','sound-volume'].includes(e.target.id)){setSoundSettings({enabled:$('#sound-enabled').checked,volume:Number($('#sound-volume').value)});}if(e.target.closest('#class-form,#armament-form')||e.target.matches('#new-name,#new-class'))rememberDraft();if(e.target.id==='cargo-search'){cargoFilters.query=e.target.value;refreshCargo();}});
 document.addEventListener('change',e=>{if(e.target.closest('#provisions-form')){rememberProvisions();previewProvisions();}if(e.target.dataset.broadsideAmmo){const side=e.target.dataset.broadsideAmmo;broadsideAmmo.set(ship().id,{...broadsideAmmo.get(ship().id),[side]:e.target.value});e.target.closest('[data-battery-controls]').outerHTML=broadsideControls(renderedShip,side,escape,e.target.value);}if(e.target.matches('[data-cargo-catalogue]')){fillCargoEditor(e.target.form,e.target.value);if(e.target.form.id==='item-form'){e.target.form.elements.totalGp.value='';previewPurchase();}}if(e.target.name==='quantityUnit')syncQuantity(e.target.form);if(e.target.id==='template-select'&&e.target.value!==''){const t=allTemplates().find(t=>templateKey(t)===e.target.value);if(t){editingTemplate=null;fillTemplate(t);}}if(e.target.closest('#class-form,#armament-form')||e.target.matches('#new-name,#new-class'))rememberDraft();if(['cargo-category','cargo-rarity','cargo-stock','cargo-sort'].includes(e.target.id)){cargoFilters[e.target.id.slice(6)]=e.target.value;refreshCargo();}if(e.target.id==='vessel'){state.selected=e.target.value;formDraft=null;editingTemplate=null;section='Hull';save();render();}if(e.target.dataset.condition)mutate({type:'gun-condition',id:e.target.dataset.condition,value:e.target.value},'Changed cannon condition');if(e.target.dataset.officerFilled)mutate({type:'officer',id:e.target.dataset.officerFilled,value:e.target.checked?'Assigned (unnamed)':''},`Updated ${e.target.dataset.officerFilled} occupancy`);if(e.target.dataset.officer)mutate({type:'officer',id:e.target.dataset.officer,value:e.target.value.trim()?e.target.value:(renderedShip.officers[e.target.dataset.officer]?'Assigned (unnamed)':'')},`Updated ${e.target.dataset.officer} assignment`);});
 document.addEventListener('submit',async e=>{if(e.target.id==='provisions-form'){e.preventDefault();try{const a=readProvisions(e.target),p=provisionPlan(renderedShip,a);if(e.target.dataset.confirm!==JSON.stringify(a)){e.target.dataset.confirm=JSON.stringify(a);e.target.querySelector('button[type=submit]').textContent=`Confirm: use ${p.rations} rations`;$('#provisions-preview').textContent+= ' Check the ship’s log: has this day already been applied? Press Confirm to save.';return;}await mutate(a,'Applied daily provisions');}catch(error){toast(error.message);}return;}if(e.target.id==='armament-form'){e.preventDefault();const a=readArmament('mount'),id=ship().id,signature=loadoutSignature(renderedShip);await perform(async()=>{await cloud.layout(id,a,signature);formDraft=null;},'Slot layout updated.',false);}if(e.target.id==='class-form'){e.preventDefault();try{const t=readTemplate(),current=ship();if(confirm(`Change ${current.name} to ${t.type}? Hull maximum: ${current.maxHull} to ${t.maxHull}. Crew capacity: ${current.maxCrew} to ${t.maxCrew}. Existing missing HP is preserved; smaller maxima may destroy damaged sections. Cargo and equipment will be kept.`))await perform(()=>cloud.configureShip(current.id,t),'Vessel class updated.',false);}catch(error){toast(error.message);}}
 if(e.target.matches('.casualty-form')){e.preventDefault();const losses=[...e.target.querySelectorAll('[data-casualty]')].map(i=>({target:i.dataset.casualty,amount:Number(i.value)})).filter(v=>v.amount>0),total=losses.reduce((n,v)=>n+v.amount,0);if(!total)return toast('Enter at least one casualty.');if(confirm(`Record ${total} crew casualties from the selected assignments? Undo is available.`))mutate({type:'crew-loss',losses},'Recorded crew casualties');}
@@ -124,7 +124,7 @@ const topButton=$('#back-to-top');function updateTopButton(){topButton.hidden=wi
 window.addEventListener('offline',()=>{session.status='Offline · reconnect to save';updateSession();});
 window.addEventListener('online',()=>{session.status='Reconnecting…';updateSession();});
 updateSession();
-import('./cloud.js?v=currency-1').then(({createCloud})=>{
+import('./cloud.js?v=cargo-search-1').then(({createCloud})=>{
   cloud=createCloud({
     identity(user){const changed=session.user?.uid!==user?.uid;session.user=user;person=user?.displayName||'';if(changed){broadsideAmmo.clear();state.ships=[];archivedShips=[];customTemplates=[];editingTemplate=null;formDraft=null;state.log=[];history=[];session.role=null;session.loaded=false;session.empty=false;session.error='';}session.status=user?'Checking group access…':'Sign in to your shared fleet';updateSession();},
     membership(role){session.role=['owner','admin','member'].includes(role)?role:null;session.loaded=false;session.error=role==='revoked'?'Your group access has been revoked.':role?'':'Your account has not been added to the group yet.';if(!session.role){state.ships=[];archivedShips=[];customTemplates=[];editingTemplate=null;formDraft=null;state.log=[];history=[];}if(tab==='Fleet'&&!isAdmin())tab='Ship';updateSession();},

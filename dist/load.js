@@ -1,6 +1,6 @@
-import {gunSpec} from './weapons.js?v=currency-1';
-import {units,sameCargo} from './cargo-data.js?v=currency-1';
-import {gunUnits} from './cargo-catalogue.js?v=currency-1';
+import {gunSpec} from './weapons.js?v=cargo-search-1';
+import {units,sameCargo} from './cargo-data.js?v=cargo-search-1';
+import {gunUnits} from './cargo-catalogue.js?v=cargo-search-1';
 export const weight=units;
 export const sameWeight=sameCargo;
 export const sloopCapacity=type=>({'Small Sloop':50,'Medium Sloop':100,'Large Sloop':150}[type]??null);
